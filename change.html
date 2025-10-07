@@ -1,0 +1,2787 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>ALLS STORE - Réseau Social</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --bg-tertiary: #121212;
+            --bg-card: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-tertiary: #6a6a6a;
+            --accent: #ff3366;
+            --accent-hover: #ff5580;
+            --accent-secondary: #00d9ff;
+            --border: #2a2a2a;
+            --success: #00ff88;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header Mobile First */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: rgba(10, 10, 10, 0.98);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            border: none;
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+            background: var(--bg-card);
+        }
+
+        .icon-btn.primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Main Container */
+        .main-container {
+            padding-top: 56px;
+            padding-bottom: 70px;
+            min-height: 100vh;
+        }
+
+        /* Stories Bar */
+        .stories-container {
+            padding: 16px 16px 8px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .stories-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .stories-list {
+            display: flex;
+            gap: 12px;
+        }
+
+        .story-item {
+            flex-shrink: 0;
+            text-align: center;
+        }
+
+        .story-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--gradient);
+            padding: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .story-avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            overflow: hidden;
+        }
+
+        .story-avatar-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .story-add {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+        }
+
+        .story-name {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 64px;
+        }
+
+        /* Posts Feed */
+        .posts-feed {
+            padding: 8px 0;
+        }
+
+        .post-card {
+            background: var(--bg-secondary);
+            margin-bottom: 8px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .post-header {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .post-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .post-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            overflow: hidden;
+        }
+
+        .post-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .post-user-info {
+            flex: 1;
+        }
+
+        .post-username {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .post-time {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .post-options {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+            position: relative;
+        }
+
+        .post-options-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            min-width: 200px;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .post-options-menu.active {
+            display: block;
+        }
+
+        .menu-item {
+            padding: 14px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .menu-item.danger {
+            color: var(--accent);
+        }
+
+        .post-content {
+            padding: 0 16px 12px;
+        }
+
+        .post-text {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        /* Media Container */
+        .post-media {
+            width: 100%;
+            position: relative;
+            background: var(--bg-primary);
+        }
+
+        .post-media img,
+        .post-media video {
+            width: 100%;
+            height: auto;
+            max-height: 500px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .post-media video {
+            max-height: 600px;
+        }
+
+        .media-play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .media-play-btn:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        /* Post Actions */
+        .post-actions {
+            padding: 4px 16px 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 0;
+            transition: all 0.2s;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .action-btn.liked {
+            color: var(--accent);
+        }
+
+        .action-count {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .post-stats {
+            padding: 0 16px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Comments Section */
+        .post-comments {
+            padding: 0 16px 12px;
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+            display: none;
+        }
+
+        .post-comments.active {
+            display: block;
+        }
+
+        .comment-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .comment-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .comment-content {
+            flex: 1;
+            background: var(--bg-tertiary);
+            padding: 8px 12px;
+            border-radius: 12px;
+        }
+
+        .comment-username {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .comment-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .comment-input-container {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .comment-input {
+            flex: 1;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 8px 16px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .comment-input:focus {
+            border-color: var(--accent);
+        }
+
+        .comment-send {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: rgba(10, 10, 10, 0.98);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 10px;
+            padding: 8px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--text-primary);
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-item.active .nav-icon {
+            color: var(--accent);
+        }
+
+        /* Create Post Modal */
+        .create-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .create-modal.active {
+            display: flex;
+        }
+
+        .create-header {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .create-close {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .create-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .create-post-btn {
+            background: var(--accent);
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .create-post-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .create-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .create-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .create-textarea {
+            width: 100%;
+            min-height: 150px;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 16px;
+            resize: none;
+            outline: none;
+            margin-bottom: 20px;
+        }
+
+        .create-textarea::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .media-preview {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .media-preview img,
+        .media-preview video {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: cover;
+        }
+
+        .media-remove {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.8);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .create-options {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .option-btn {
+            flex: 1;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .option-btn input {
+            display: none;
+        }
+
+        /* Profile Modal */
+        .profile-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .profile-modal.active {
+            display: flex;
+        }
+
+        .profile-header {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: var(--bg-primary);
+            z-index: 10;
+        }
+
+        .profile-cover {
+            height: 180px;
+            background: var(--gradient);
+            position: relative;
+        }
+
+        .profile-info {
+            padding: 0 16px;
+            margin-top: -40px;
+            position: relative;
+        }
+
+        .profile-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--gradient);
+            border: 4px solid var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .profile-avatar-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .profile-username {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 24px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 8px;
+            padding: 16px 0;
+        }
+
+        .profile-btn {
+            flex: 1;
+            padding: 10px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .profile-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .profile-posts {
+            padding: 16px 0;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 76px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-size: 14px;
+            z-index: 3000;
+            transition: transform 0.3s ease;
+            max-width: calc(100% - 32px);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .toast.error {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Loading */
+        .loading {
+            padding: 40px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Messages Page */
+        .messages-page {
+            display: none;
+            flex-direction: column;
+            height: calc(100vh - 112px);
+            background: var(--bg-primary);
+        }
+
+        .messages-page.active {
+            display: flex;
+        }
+
+        .conversations-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .conversation-item {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .conversation-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .conversation-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .conversation-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .conversation-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .conversation-name {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .conversation-last-message {
+            font-size: 13px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .conversation-time {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            flex-shrink: 0;
+        }
+
+        .unread-badge {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Chat Window */
+        .chat-window {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .chat-window.active {
+            display: flex;
+        }
+
+        .chat-header {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 16px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-secondary);
+        }
+
+        .chat-back {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .chat-user {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message-item {
+            display: flex;
+            gap: 8px;
+            max-width: 80%;
+        }
+
+        .message-item.own {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            background: var(--bg-tertiary);
+            padding: 10px 14px;
+            border-radius: 16px;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-item.own .message-content {
+            background: var(--accent);
+            color: white;
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-text {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+        }
+
+        .message-item.own .message-time {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .chat-input-container {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            background: var(--bg-secondary);
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 10px 16px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chat-send {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-send:disabled {
+            opacity: 0.5;
+        }
+
+        /* Stories Upload Modal */
+        .story-upload-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.98);
+            z-index: 2500;
+            display: none;
+            flex-direction: column;
+        }
+
+        .story-upload-modal.active {
+            display: flex;
+        }
+
+        .story-upload-header {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+        }
+
+        .story-preview-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .story-preview {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 12px;
+        }
+
+        .story-upload-actions {
+            padding: 20px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .story-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .story-btn.cancel {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .story-btn.publish {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Auth Modal */
+        .auth-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .auth-modal.active {
+            display: flex;
+        }
+
+        .auth-content {
+            flex: 1;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .auth-logo-text {
+            font-size: 36px;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .auth-tagline {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .phone-input {
+            display: flex;
+            gap: 8px;
+        }
+
+        .country-code {
+            width: 80px;
+            padding: 14px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .auth-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .main-container {
+                max-width: 600px;
+                margin: 0 auto;
+            }
+
+            .post-card {
+                border-radius: 12px;
+                border: 1px solid var(--border);
+                margin: 0 16px 16px;
+            }
+        }
+
+        /* Hide scrollbar but keep functionality */
+        ::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">ALLS</div>
+        <div class="header-actions">
+            <button class="icon-btn" id="searchBtn">🔍</button>
+            <button class="icon-btn" id="notifBtn">🔔</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Stories -->
+        <div class="stories-container">
+            <div class="stories-list" id="storiesList">
+                <div class="story-item" id="addStory">
+                    <div class="story-avatar">
+                        <div class="story-avatar-inner">
+                            📷
+                        </div>
+                        <div class="story-add">+</div>
+                    </div>
+                    <div class="story-name">Ajouter</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Posts Feed -->
+        <div class="posts-feed" id="postsFeed">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <div>Chargement...</div>
+            </div>
+        </div>
+
+        <!-- Messages Page -->
+        <div class="messages-page" id="messagesPage">
+            <div class="conversations-list" id="conversationsList">
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <div>Chargement...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item active" data-page="home">
+            <span class="nav-icon">🏠</span>
+            <span>Accueil</span>
+        </a>
+        <a href="#" class="nav-item" data-page="explore">
+            <span class="nav-icon">🔥</span>
+            <span>Explorer</span>
+        </a>
+        <a href="#" class="nav-item" data-page="create">
+            <span class="nav-icon">➕</span>
+            <span>Créer</span>
+        </a>
+        <a href="#" class="nav-item" data-page="messages">
+            <span class="nav-icon">💬</span>
+            <span>Messages</span>
+        </a>
+        <a href="#" class="nav-item" data-page="profile">
+            <span class="nav-icon">👤</span>
+            <span>Profil</span>
+        </a>
+    </div>
+
+    <!-- Create Post Modal -->
+    <div class="create-modal" id="createModal">
+        <div class="create-header">
+            <button class="create-close" id="closeCreate">×</button>
+            <div class="create-title">Nouvelle publication</div>
+            <button class="create-post-btn" id="publishBtn" disabled>Publier</button>
+        </div>
+        <div class="create-body">
+            <div class="create-user" id="createUser">
+                <div class="post-avatar">
+                    <span id="createUserAvatar">U</span>
+                </div>
+                <div class="post-user-info">
+                    <div class="post-username" id="createUsername">Utilisateur</div>
+                </div>
+            </div>
+            <textarea class="create-textarea" id="postText" placeholder="Quoi de neuf ?"></textarea>
+            <div id="mediaPreviewContainer"></div>
+        </div>
+        <div class="create-options">
+            <label class="option-btn">
+                <span>📷</span>
+                <span>Photo</span>
+                <input type="file" id="imageInput" accept="image/*">
+            </label>
+            <label class="option-btn">
+                <span>🎥</span>
+                <span>Vidéo</span>
+                <input type="file" id="videoInput" accept="video/*">
+            </label>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="profile-modal" id="profileModal">
+        <div class="profile-header">
+            <button class="create-close" id="closeProfile">←</button>
+            <div class="create-title" id="profileHeaderName">Profil</div>
+            <button class="icon-btn">⋮</button>
+        </div>
+        <div class="profile-cover"></div>
+        <div class="profile-info">
+            <div class="profile-avatar-large" id="profileAvatarLarge">
+                U
+            </div>
+            <div class="profile-name" id="profileName">Nom d'utilisateur</div>
+            <div class="profile-username" id="profileUsername">@username</div>
+            
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="profilePostsCount">0</div>
+                    <div class="stat-label">Publications</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="profileFollowersCount">0</div>
+                    <div class="stat-label">Abonnés</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="profileFollowingCount">0</div>
+                    <div class="stat-label">Abonnements</div>
+                </div>
+            </div>
+
+            <div class="profile-actions" id="profileActions">
+                <button class="profile-btn primary" id="followBtn">Suivre</button>
+                <button class="profile-btn" id="messageBtn">Message</button>
+            </div>
+        </div>
+        
+        <div class="profile-posts" id="profilePosts"></div>
+    </div>
+
+    <!-- Chat Window -->
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <button class="chat-back" id="closeChatBtn">←</button>
+            <div class="chat-user" id="chatUserInfo">
+                <div class="post-avatar">U</div>
+                <div class="post-user-info">
+                    <div class="post-username">Utilisateur</div>
+                </div>
+            </div>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-container">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Votre message...">
+            <button class="chat-send" id="chatSendBtn">➤</button>
+        </div>
+    </div>
+
+    <!-- Story Upload Modal -->
+    <div class="story-upload-modal" id="storyUploadModal">
+        <div class="story-upload-header">
+            <button class="create-close" id="closeStoryUpload">×</button>
+            <div class="create-title">Ajouter une story</div>
+        </div>
+        <div class="story-preview-container" id="storyPreviewContainer">
+            <div style="text-align: center; color: var(--text-secondary);">
+                <div style="font-size: 48px; margin-bottom: 16px;">📷</div>
+                <div>Choisissez une photo ou vidéo</div>
+            </div>
+        </div>
+        <div class="story-upload-actions">
+            <label class="story-btn cancel" style="cursor: pointer;">
+                📷 Photo
+                <input type="file" id="storyPhotoInput" accept="image/*" style="display: none;">
+            </label>
+            <label class="story-btn cancel" style="cursor: pointer;">
+                🎥 Vidéo
+                <input type="file" id="storyVideoInput" accept="video/*" style="display: none;">
+            </label>
+        </div>
+        <div style="padding: 0 20px 20px; display: none;" id="storyPublishBtn">
+            <button class="story-btn publish" onclick="publishStory()">Publier la story</button>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-content">
+            <div class="auth-logo">
+                <div class="auth-logo-text">ALLS</div>
+                <div class="auth-tagline">Partagez vos moments</div>
+            </div>
+
+            <div id="loginForm">
+                <form id="loginFormElement">
+                    <div class="form-group">
+                        <label class="form-label">Numéro WhatsApp</label>
+                        <div class="phone-input">
+                            <select class="country-code" id="loginCountryCode">
+                                <option value="+229">+229</option>
+                                <option value="+225">+225</option>
+                                <option value="+234">+234</option>
+                                <option value="+221">+221</option>
+                                <option value="+228">+228</option>
+                            </select>
+                            <input type="tel" class="form-input" id="loginPhone" placeholder="90123456" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mot de passe</label>
+                        <input type="password" class="form-input" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="submit-btn">Se connecter</button>
+                </form>
+                <div class="auth-switch">
+                    Pas encore inscrit ? <a href="#" class="auth-link" id="showRegister">Créer un compte</a>
+                </div>
+            </div>
+
+            <div id="registerForm" style="display: none;">
+                <form id="registerFormElement">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Prénom</label>
+                            <input type="text" class="form-input" id="registerFirstName" placeholder="Jean" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nom</label>
+                            <input type="text" class="form-input" id="registerLastName" placeholder="Dupont" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nom d'utilisateur</label>
+                        <input type="text" class="form-input" id="registerUsername" placeholder="@jeandupont" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">WhatsApp</label>
+                        <div class="phone-input">
+                            <select class="country-code" id="registerCountryCode">
+                                <option value="+229">+229</option>
+                                <option value="+225">+225</option>
+                                <option value="+234">+234</option>
+                                <option value="+221">+221</option>
+                                <option value="+228">+228</option>
+                            </select>
+                            <input type="tel" class="form-input" id="registerPhone" placeholder="90123456" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mot de passe</label>
+                        <input type="password" class="form-input" id="registerPassword" placeholder="Min. 6 caractères" required>
+                    </div>
+                    <button type="submit" class="submit-btn">Créer mon compte</button>
+                </form>
+                <div class="auth-switch">
+                    Déjà inscrit ? <a href="#" class="auth-link" id="showLogin">Se connecter</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+        import { 
+            getFirestore, 
+            collection, 
+            addDoc, 
+            getDocs, 
+            getDoc,
+            doc,
+            query, 
+            orderBy, 
+            limit,
+            where,
+            updateDoc,
+            deleteDoc,
+            increment,
+            serverTimestamp,
+            onSnapshot
+        } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
+        
+        import { 
+            getDatabase, 
+            ref, 
+            set, 
+            get, 
+            push, 
+            onValue,
+            update,
+            remove
+        } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDV8s8md1kginP7nohy63XgUR9xNk_p6iE",
+            authDomain: "store-ab477.firebaseapp.com",
+            databaseURL: "https://store-ab477-default-rtdb.firebaseio.com",
+            projectId: "store-ab477",
+            storageBucket: "store-ab477.firebasestorage.app",
+            messagingSenderId: "109524191191",
+            appId: "1:109524191191:web:23f365c1a4712cc094ed92",
+            measurementId: "G-86T5K1SG1F"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const rtdb = getDatabase(app);
+
+        const cloudinaryConfig = {
+            cloudName: 'djxcqczh1',
+            uploadPreset: 'database'
+        };
+
+        let currentUser = null;
+        let allPosts = [];
+        let userLikes = {};
+        let userFollowing = {};
+        let selectedMedia = null;
+        let mediaType = null;
+        let currentChatUser = null;
+        let storyFile = null;
+        let storyType = null;
+        let allUsers = [];
+
+        // Utils
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function getTimeAgo(timestamp) {
+            if (!timestamp) return 'À l\'instant';
+            const now = Date.now();
+            const time = typeof timestamp === 'object' && timestamp.seconds 
+                ? timestamp.seconds * 1000 
+                : timestamp;
+            const diff = now - time;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(minutes / 60);
+            const days = Math.floor(hours / 24);
+
+            if (days > 0) return `${days}j`;
+            if (hours > 0) return `${hours}h`;
+            if (minutes > 0) return `${minutes}m`;
+            return 'maintenant';
+        }
+
+        function generateId() {
+            return Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // Cloudinary Upload
+        async function uploadToCloudinary(file, type) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('upload_preset', cloudinaryConfig.uploadPreset);
+            formData.append('quality', 'auto:good');
+
+            const endpoint = type === 'video' 
+                ? `https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/video/upload`
+                : `https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/image/upload`;
+
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) throw new Error('Upload failed');
+            const data = await response.json();
+            return data.secure_url;
+        }
+
+        // Auth
+        function checkAuth() {
+            const userData = localStorage.getItem('allsUser');
+            if (userData) {
+                currentUser = JSON.parse(userData);
+                updateUI();
+                loadUserFollowing();
+                return true;
+            }
+            showAuthModal();
+            return false;
+        }
+
+        async function loadUserFollowing() {
+            if (!currentUser) return;
+            
+            try {
+                const followingQuery = query(
+                    collection(db, 'following'), 
+                    where('followerId', '==', currentUser.id)
+                );
+                const snapshot = await getDocs(followingQuery);
+                userFollowing = {};
+                snapshot.forEach(doc => {
+                    userFollowing[doc.data().followedId] = true;
+                });
+            } catch (error) {
+                console.error('Error loading following:', error);
+            }
+        }
+
+        async function login(countryCode, phone, password) {
+            const usersRef = ref(rtdb, 'users');
+            const snapshot = await get(usersRef);
+            
+            if (!snapshot.exists()) throw new Error('Utilisateur non trouvé');
+
+            const users = snapshot.val();
+            const fullPhone = countryCode + phone;
+            let foundUser = null;
+            let userId = null;
+
+            Object.keys(users).forEach(id => {
+                if (users[id].phone === fullPhone && users[id].password === password) {
+                    foundUser = users[id];
+                    userId = id;
+                }
+            });
+
+            if (!foundUser) throw new Error('Identifiants incorrects');
+
+            currentUser = { id: userId, ...foundUser };
+            localStorage.setItem('allsUser', JSON.stringify(currentUser));
+            await set(ref(rtdb, `users/${userId}/online`), true);
+            
+            return true;
+        }
+
+        async function register(data) {
+            const usersRef = ref(rtdb, 'users');
+            const snapshot = await get(usersRef);
+            const fullPhone = data.countryCode + data.phone;
+
+            if (snapshot.exists()) {
+                const users = snapshot.val();
+                const exists = Object.values(users).some(u => u.phone === fullPhone);
+                if (exists) throw new Error('Ce numéro est déjà utilisé');
+            }
+
+            const userId = generateId();
+            const newUser = {
+                id: userId,
+                firstName: data.firstName,
+                lastName: data.lastName,
+                username: data.username,
+                phone: fullPhone,
+                password: data.password,
+                avatar: data.firstName[0].toUpperCase() + data.lastName[0].toUpperCase(),
+                avatarUrl: null,
+                bio: '',
+                createdAt: Date.now(),
+                postsCount: 0,
+                followersCount: 0,
+                followingCount: 0,
+                online: true
+            };
+
+            await set(ref(rtdb, `users/${userId}`), newUser);
+            currentUser = newUser;
+            localStorage.setItem('allsUser', JSON.stringify(currentUser));
+            
+            return true;
+        }
+
+        function logout() {
+            if (currentUser) {
+                set(ref(rtdb, `users/${currentUser.id}/online`), false);
+            }
+            localStorage.removeItem('allsUser');
+            currentUser = null;
+            showAuthModal();
+        }
+
+        function showAuthModal() {
+            document.getElementById('authModal').classList.add('active');
+        }
+
+        function hideAuthModal() {
+            document.getElementById('authModal').classList.remove('active');
+        }
+
+        function updateUI() {
+            if (currentUser) {
+                const avatar = currentUser.avatarUrl 
+                    ? `<img src="${currentUser.avatarUrl}" alt="Avatar">` 
+                    : currentUser.avatar;
+                
+                document.getElementById('createUserAvatar').innerHTML = avatar;
+                document.getElementById('createUsername').textContent = 
+                    currentUser.firstName + ' ' + currentUser.lastName;
+            }
+        }
+
+        // Posts
+        function loadPosts() {
+            const postsRef = ref(rtdb, 'posts');
+            onValue(postsRef, (snapshot) => {
+                allPosts = [];
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    Object.keys(data).forEach(key => {
+                        allPosts.push({ id: key, ...data[key] });
+                    });
+                    allPosts.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                }
+                renderPosts();
+            });
+        }
+
+        function loadUsers() {
+            const usersRef = ref(rtdb, 'users');
+            onValue(usersRef, (snapshot) => {
+                allUsers = [];
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    Object.keys(data).forEach(key => {
+                        allUsers.push({ id: key, ...data[key] });
+                    });
+                }
+            });
+        }
+
+        function renderPosts() {
+            const feed = document.getElementById('postsFeed');
+            
+            if (allPosts.length === 0) {
+                feed.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📱</div>
+                        <div class="empty-title">Aucune publication</div>
+                        <div class="empty-text">Soyez le premier à publier !</div>
+                    </div>
+                `;
+                return;
+            }
+
+            feed.innerHTML = allPosts.map(post => createPostCard(post)).join('');
+        }
+
+        function createPostCard(post) {
+            const isLiked = userLikes[post.id] || false;
+            const avatar = post.userAvatarUrl 
+                ? `<img src="${post.userAvatarUrl}" alt="${post.userName}">` 
+                : post.userAvatar;
+
+            const isOwn = currentUser && post.userId === currentUser.id;
+
+            let mediaHtml = '';
+            if (post.mediaUrl) {
+                if (post.mediaType === 'video') {
+                    mediaHtml = `
+                        <div class="post-media">
+                            <video controls>
+                                <source src="${post.mediaUrl}" type="video/mp4">
+                            </video>
+                        </div>
+                    `;
+                } else {
+                    mediaHtml = `
+                        <div class="post-media">
+                            <img src="${post.mediaUrl}" alt="Post image">
+                        </div>
+                    `;
+                }
+            }
+
+            return `
+                <div class="post-card" data-post-id="${post.id}">
+                    <div class="post-header">
+                        <div class="post-user" onclick="showProfile('${post.userId}')">
+                            <div class="post-avatar">${avatar}</div>
+                            <div class="post-user-info">
+                                <div class="post-username">${post.userName}</div>
+                                <div class="post-time">${getTimeAgo(post.timestamp)}</div>
+                            </div>
+                        </div>
+                        <button class="post-options" onclick="togglePostMenu(event, '${post.id}', ${isOwn})">⋮</button>
+                        <div class="post-options-menu" id="menu-${post.id}">
+                            ${isOwn ? `
+                                <div class="menu-item danger" onclick="deletePost('${post.id}')">
+                                    🗑️ Supprimer
+                                </div>
+                            ` : `
+                                <div class="menu-item" onclick="reportPost('${post.id}')">
+                                    ⚠️ Signaler
+                                </div>
+                            `}
+                            <div class="menu-item" onclick="closePostMenu()">
+                                ❌ Fermer
+                            </div>
+                        </div>
+                    </div>
+
+                    ${post.text ? `<div class="post-content"><div class="post-text">${post.text}</div></div>` : ''}
+                    
+                    ${mediaHtml}
+
+                    <div class="post-actions">
+                        <button class="action-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${post.id}')">
+                            ${isLiked ? '❤️' : '🤍'}
+                            <span class="action-count">${post.likesCount || 0}</span>
+                        </button>
+                        <button class="action-btn" onclick="toggleComments('${post.id}')">
+                            💬
+                            <span class="action-count">${post.commentsCount || 0}</span>
+                        </button>
+                        <button class="action-btn" onclick="sharePost('${post.id}')">
+                            📤
+                        </button>
+                    </div>
+
+                    <div class="post-stats">
+                        <span>${post.viewsCount || 0} vues</span>
+                    </div>
+
+                    <div class="post-comments" id="comments-${post.id}">
+                        <div class="comment-input-container">
+                            <input type="text" class="comment-input" placeholder="Ajouter un commentaire..." 
+                                onkeypress="handleCommentKey(event, '${post.id}')">
+                            <button class="comment-send" onclick="addComment('${post.id}')">➤</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.togglePostMenu = function(event, postId, isOwn) {
+            event.stopPropagation();
+            const menu = document.getElementById(`menu-${postId}`);
+            
+            // Close all other menus
+            document.querySelectorAll('.post-options-menu').forEach(m => {
+                if (m.id !== `menu-${postId}`) {
+                    m.classList.remove('active');
+                }
+            });
+            
+            menu.classList.toggle('active');
+        };
+
+        window.closePostMenu = function() {
+            document.querySelectorAll('.post-options-menu').forEach(m => {
+                m.classList.remove('active');
+            });
+        };
+
+        // Close menus when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.post-options')) {
+                closePostMenu();
+            }
+        });
+
+        window.deletePost = async function(postId) {
+            if (!confirm('Supprimer cette publication ?')) return;
+
+            try {
+                await remove(ref(rtdb, `posts/${postId}`));
+                
+                if (currentUser) {
+                    const userRef = ref(rtdb, `users/${currentUser.id}/postsCount`);
+                    const snap = await get(userRef);
+                    await set(userRef, Math.max(0, (snap.val() || 0) - 1));
+                }
+
+                showToast('Publication supprimée', 'success');
+            } catch (error) {
+                console.error('Error deleting post:', error);
+                showToast('Erreur lors de la suppression', 'error');
+            }
+        };
+
+        window.reportPost = function(postId) {
+            showToast('Publication signalée', 'success');
+       closePostMenu();
+        };
+
+        async function createPost(text, mediaUrl = null, mediaType = null) {
+            if (!currentUser) return;
+
+            try {
+                const postId = generateId();
+                const newPost = {
+                    id: postId,
+                    userId: currentUser.id,
+                    userName: `${currentUser.firstName} ${currentUser.lastName}`,
+                    userAvatar: currentUser.avatar,
+                    userAvatarUrl: currentUser.avatarUrl,
+                    text: text || '',
+                    mediaUrl,
+                    mediaType,
+                    timestamp: Date.now(),
+                    likesCount: 0,
+                    commentsCount: 0,
+                    viewsCount: 0,
+                    sharesCount: 0
+                };
+
+                await set(ref(rtdb, `posts/${postId}`), newPost);
+                
+                // Update user posts count
+                const userRef = ref(rtdb, `users/${currentUser.id}/postsCount`);
+                const snap = await get(userRef);
+                await set(userRef, (snap.val() || 0) + 1);
+
+                showToast('Publication créée avec succès !', 'success');
+                return true;
+            } catch (error) {
+                console.error('Error creating post:', error);
+                showToast('Erreur lors de la création', 'error');
+                return false;
+            }
+        }
+
+        window.toggleLike = async function(postId) {
+            if (!currentUser) return;
+
+            const isLiked = userLikes[postId] || false;
+            const postRef = ref(rtdb, `posts/${postId}`);
+            const postSnap = await get(postRef);
+            
+            if (!postSnap.exists()) return;
+
+            const post = postSnap.val();
+            const newLikesCount = isLiked 
+                ? Math.max(0, (post.likesCount || 0) - 1)
+                : (post.likesCount || 0) + 1;
+
+            await update(postRef, { likesCount: newLikesCount });
+            userLikes[postId] = !isLiked;
+
+            // Store like in database
+            const likeRef = ref(rtdb, `likes/${currentUser.id}/${postId}`);
+            if (!isLiked) {
+                await set(likeRef, true);
+            } else {
+                await remove(likeRef);
+            }
+        };
+
+        window.toggleComments = function(postId) {
+            const commentsDiv = document.getElementById(`comments-${postId}`);
+            commentsDiv.classList.toggle('active');
+            
+            if (commentsDiv.classList.contains('active')) {
+                loadComments(postId);
+            }
+        };
+
+        async function loadComments(postId) {
+            const commentsRef = ref(rtdb, `comments/${postId}`);
+            const snapshot = await get(commentsRef);
+            
+            const commentsContainer = document.querySelector(`#comments-${postId}`);
+            const inputContainer = commentsContainer.querySelector('.comment-input-container');
+            
+            if (snapshot.exists()) {
+                const comments = [];
+                snapshot.forEach(child => {
+                    comments.push({ id: child.key, ...child.val() });
+                });
+                
+                comments.sort((a, b) => a.timestamp - b.timestamp);
+                
+                const commentsHtml = comments.map(comment => `
+                    <div class="comment-item">
+                        <div class="comment-avatar">${comment.userAvatar}</div>
+                        <div class="comment-content">
+                            <div class="comment-username">${comment.userName}</div>
+                            <div class="comment-text">${comment.text}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                commentsContainer.innerHTML = commentsHtml + inputContainer.outerHTML;
+            }
+        }
+
+        window.handleCommentKey = function(event, postId) {
+            if (event.key === 'Enter') {
+                addComment(postId);
+            }
+        };
+
+        window.addComment = async function(postId) {
+            if (!currentUser) return;
+
+            const input = document.querySelector(`#comments-${postId} .comment-input`);
+            const text = input.value.trim();
+            
+            if (!text) return;
+
+            try {
+                const commentId = generateId();
+                const comment = {
+                    id: commentId,
+                    userId: currentUser.id,
+                    userName: `${currentUser.firstName} ${currentUser.lastName}`,
+                    userAvatar: currentUser.avatar,
+                    text,
+                    timestamp: Date.now()
+                };
+
+                await set(ref(rtdb, `comments/${postId}/${commentId}`), comment);
+                
+                // Update comments count
+                const postRef = ref(rtdb, `posts/${postId}`);
+                const postSnap = await get(postRef);
+                if (postSnap.exists()) {
+                    const post = postSnap.val();
+                    await update(postRef, { 
+                        commentsCount: (post.commentsCount || 0) + 1 
+                    });
+                }
+
+                input.value = '';
+                loadComments(postId);
+            } catch (error) {
+                console.error('Error adding comment:', error);
+                showToast('Erreur lors de l\'ajout du commentaire', 'error');
+            }
+        };
+
+        window.sharePost = function(postId) {
+            showToast('Partage bientôt disponible', 'info');
+        };
+
+        // Stories
+        function loadStories() {
+            const storiesRef = ref(rtdb, 'stories');
+            onValue(storiesRef, (snapshot) => {
+                const storiesList = document.getElementById('storiesList');
+                let storiesHtml = `
+                    <div class="story-item" id="addStory">
+                        <div class="story-avatar">
+                            <div class="story-avatar-inner">📷</div>
+                            <div class="story-add">+</div>
+                        </div>
+                        <div class="story-name">Ajouter</div>
+                    </div>
+                `;
+
+                if (snapshot.exists()) {
+                    const stories = [];
+                    const now = Date.now();
+                    const oneDayAgo = now - (24 * 60 * 60 * 1000);
+
+                    snapshot.forEach(child => {
+                        const story = child.val();
+                        if (story.timestamp > oneDayAgo) {
+                            stories.push({ id: child.key, ...story });
+                        }
+                    });
+
+                    stories.sort((a, b) => b.timestamp - a.timestamp);
+
+                    storiesHtml += stories.map(story => {
+                        const avatar = story.userAvatarUrl 
+                            ? `<img src="${story.userAvatarUrl}" alt="${story.userName}">` 
+                            : story.userAvatar;
+
+                        return `
+                            <div class="story-item" onclick="viewStory('${story.id}')">
+                                <div class="story-avatar">
+                                    <div class="story-avatar-inner">${avatar}</div>
+                                </div>
+                                <div class="story-name">${story.userName.split(' ')[0]}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                storiesList.innerHTML = storiesHtml;
+
+                // Re-attach add story event
+                document.getElementById('addStory').addEventListener('click', () => {
+                    if (currentUser) {
+                        document.getElementById('storyUploadModal').classList.add('active');
+                    }
+                });
+            });
+        }
+
+        window.viewStory = function(storyId) {
+            showToast('Visionneuse de story bientôt disponible', 'info');
+        };
+
+        window.publishStory = async function() {
+            if (!currentUser || !storyFile) return;
+
+            try {
+                showToast('Publication en cours...', 'info');
+                
+                const mediaUrl = await uploadToCloudinary(storyFile, storyType);
+                const storyId = generateId();
+                
+                const story = {
+                    id: storyId,
+                    userId: currentUser.id,
+                    userName: `${currentUser.firstName} ${currentUser.lastName}`,
+                    userAvatar: currentUser.avatar,
+                    userAvatarUrl: currentUser.avatarUrl,
+                    mediaUrl,
+                    mediaType: storyType,
+                    timestamp: Date.now(),
+                    viewsCount: 0
+                };
+
+                await set(ref(rtdb, `stories/${storyId}`), story);
+                
+                showToast('Story publiée !', 'success');
+                document.getElementById('storyUploadModal').classList.remove('active');
+                storyFile = null;
+                storyType = null;
+                document.getElementById('storyPreviewContainer').innerHTML = `
+                    <div style="text-align: center; color: var(--text-secondary);">
+                        <div style="font-size: 48px; margin-bottom: 16px;">📷</div>
+                        <div>Choisissez une photo ou vidéo</div>
+                    </div>
+                `;
+                document.getElementById('storyPublishBtn').style.display = 'none';
+            } catch (error) {
+                console.error('Error publishing story:', error);
+                showToast('Erreur lors de la publication', 'error');
+            }
+        };
+
+        // Profile
+        window.showProfile = async function(userId) {
+            if (!userId) return;
+
+            try {
+                const userRef = ref(rtdb, `users/${userId}`);
+                const snapshot = await get(userRef);
+                
+                if (!snapshot.exists()) return;
+
+                const user = snapshot.val();
+                const isOwnProfile = currentUser && userId === currentUser.id;
+
+                document.getElementById('profileHeaderName').textContent = 
+                    `${user.firstName} ${user.lastName}`;
+                
+                const avatar = user.avatarUrl 
+                    ? `<img src="${user.avatarUrl}" alt="Avatar">` 
+                    : user.avatar;
+                
+                document.getElementById('profileAvatarLarge').innerHTML = avatar;
+                document.getElementById('profileName').textContent = 
+                    `${user.firstName} ${user.lastName}`;
+                document.getElementById('profileUsername').textContent = 
+                    `@${user.username}`;
+                document.getElementById('profilePostsCount').textContent = 
+                    user.postsCount || 0;
+                document.getElementById('profileFollowersCount').textContent = 
+                    user.followersCount || 0;
+                document.getElementById('profileFollowingCount').textContent = 
+                    user.followingCount || 0;
+
+                // Profile actions
+                const actionsDiv = document.getElementById('profileActions');
+                if (isOwnProfile) {
+                    actionsDiv.innerHTML = `
+                        <button class="profile-btn primary" onclick="editProfile()">
+                            Modifier le profil
+                        </button>
+                        <button class="profile-btn" onclick="logout()">
+                            Déconnexion
+                        </button>
+                    `;
+                } else {
+                    const isFollowing = userFollowing[userId] || false;
+                    actionsDiv.innerHTML = `
+                        <button class="profile-btn ${isFollowing ? '' : 'primary'}" 
+                                onclick="toggleFollow('${userId}')">
+                            ${isFollowing ? 'Ne plus suivre' : 'Suivre'}
+                        </button>
+                        <button class="profile-btn" onclick="openChat('${userId}')">
+                            Message
+                        </button>
+                    `;
+                }
+
+                // Load user posts
+                loadUserPosts(userId);
+
+                document.getElementById('profileModal').classList.add('active');
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                showToast('Erreur lors du chargement du profil', 'error');
+            }
+        };
+
+        async function loadUserPosts(userId) {
+            const postsDiv = document.getElementById('profilePosts');
+            postsDiv.innerHTML = '<div class="loading"><div class="loading-spinner"></div></div>';
+
+            const userPosts = allPosts.filter(post => post.userId === userId);
+
+            if (userPosts.length === 0) {
+                postsDiv.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📱</div>
+                        <div class="empty-title">Aucune publication</div>
+                    </div>
+                `;
+                return;
+            }
+
+            postsDiv.innerHTML = userPosts.map(post => createPostCard(post)).join('');
+        }
+
+        window.toggleFollow = async function(userId) {
+            if (!currentUser) return;
+
+            const isFollowing = userFollowing[userId] || false;
+
+            try {
+                if (!isFollowing) {
+                    // Follow
+                    await set(ref(rtdb, `following/${currentUser.id}/${userId}`), true);
+                    await set(ref(rtdb, `followers/${userId}/${currentUser.id}`), true);
+                    
+                    // Update counts
+                    const currentUserRef = ref(rtdb, `users/${currentUser.id}/followingCount`);
+                    const targetUserRef = ref(rtdb, `users/${userId}/followersCount`);
+                    
+                    const currentSnap = await get(currentUserRef);
+                    const targetSnap = await get(targetUserRef);
+                    
+                    await set(currentUserRef, (currentSnap.val() || 0) + 1);
+                    await set(targetUserRef, (targetSnap.val() || 0) + 1);
+                    
+                    userFollowing[userId] = true;
+                    showToast('Abonnement ajouté', 'success');
+                } else {
+                    // Unfollow
+                    await remove(ref(rtdb, `following/${currentUser.id}/${userId}`));
+                    await remove(ref(rtdb, `followers/${userId}/${currentUser.id}`));
+                    
+                    // Update counts
+                    const currentUserRef = ref(rtdb, `users/${currentUser.id}/followingCount`);
+                    const targetUserRef = ref(rtdb, `users/${userId}/followersCount`);
+                    
+                    const currentSnap = await get(currentUserRef);
+                    const targetSnap = await get(targetUserRef);
+                    
+                    await set(currentUserRef, Math.max(0, (currentSnap.val() || 0) - 1));
+                    await set(targetUserRef, Math.max(0, (targetSnap.val() || 0) - 1));
+                    
+                    delete userFollowing[userId];
+                    showToast('Abonnement retiré', 'success');
+                }
+
+                // Refresh profile
+                showProfile(userId);
+            } catch (error) {
+                console.error('Error toggling follow:', error);
+                showToast('Erreur', 'error');
+            }
+        };
+
+        window.editProfile = function() {
+            showToast('Modification du profil bientôt disponible', 'info');
+        };
+
+        // Messages
+        function loadConversations() {
+            if (!currentUser) return;
+
+            const conversationsDiv = document.getElementById('conversationsList');
+            conversationsDiv.innerHTML = '<div class="loading"><div class="loading-spinner"></div></div>';
+
+            const chatsRef = ref(rtdb, `chats/${currentUser.id}`);
+            onValue(chatsRef, (snapshot) => {
+                if (!snapshot.exists() || allUsers.length === 0) {
+                    conversationsDiv.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">💬</div>
+                            <div class="empty-title">Aucune conversation</div>
+                            <div class="empty-text">Commencez à discuter !</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const chats = [];
+                snapshot.forEach(child => {
+                    chats.push({ userId: child.key, ...child.val() });
+                });
+
+                chats.sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
+
+                const conversationsHtml = chats.map(chat => {
+                    const user = allUsers.find(u => u.id === chat.userId);
+                    if (!user) return '';
+
+                    const avatar = user.avatarUrl 
+                        ? `<img src="${user.avatarUrl}" alt="${user.firstName}">` 
+                        : user.avatar;
+
+                    return `
+                        <div class="conversation-item" onclick="openChat('${user.id}')">
+                            <div class="conversation-avatar">${avatar}</div>
+                            <div class="conversation-info">
+                                <div class="conversation-name">${user.firstName} ${user.lastName}</div>
+                                <div class="conversation-last-message">${chat.lastMessage || 'Commencer la discussion'}</div>
+                            </div>
+                            <div class="conversation-time">${getTimeAgo(chat.lastMessageTime)}</div>
+                            ${chat.unread ? '<div class="unread-badge">N</div>' : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                conversationsDiv.innerHTML = conversationsHtml;
+            });
+        }
+
+        window.openChat = function(userId) {
+            if (!currentUser || !userId) return;
+
+            currentChatUser = allUsers.find(u => u.id === userId);
+            if (!currentChatUser) return;
+
+            const avatar = currentChatUser.avatarUrl 
+                ? `<img src="${currentChatUser.avatarUrl}" alt="${currentChatUser.firstName}">` 
+                : currentChatUser.avatar;
+
+            document.getElementById('chatUserInfo').innerHTML = `
+                <div class="post-avatar">${avatar}</div>
+                <div class="post-user-info">
+                    <div class="post-username">${currentChatUser.firstName} ${currentChatUser.lastName}</div>
+                </div>
+            `;
+
+            loadMessages(userId);
+            document.getElementById('chatWindow').classList.add('active');
+        };
+
+        function loadMessages(userId) {
+            const messagesDiv = document.getElementById('chatMessages');
+            messagesDiv.innerHTML = '';
+
+            const chatId = [currentUser.id, userId].sort().join('_');
+            const messagesRef = ref(rtdb, `messages/${chatId}`);
+
+            onValue(messagesRef, (snapshot) => {
+                messagesDiv.innerHTML = '';
+
+                if (snapshot.exists()) {
+                    const messages = [];
+                    snapshot.forEach(child => {
+                        messages.push({ id: child.key, ...child.val() });
+                    });
+
+                    messages.sort((a, b) => a.timestamp - b.timestamp);
+
+                    messages.forEach(message => {
+                        const isOwn = message.senderId === currentUser.id;
+                        const avatar = isOwn ? currentUser.avatar : currentChatUser.avatar;
+
+                        const messageHtml = `
+                            <div class="message-item ${isOwn ? 'own' : ''}">
+                                <div class="message-avatar">${avatar}</div>
+                                <div class="message-content">
+                                    <div class="message-text">${message.text}</div>
+                                    <div class="message-time">${getTimeAgo(message.timestamp)}</div>
+                                </div>
+                            </div>
+                        `;
+
+                        messagesDiv.innerHTML += messageHtml;
+                    });
+
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                }
+            });
+        }
+
+        window.sendMessage = async function() {
+            if (!currentUser || !currentChatUser) return;
+
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            try {
+                const chatId = [currentUser.id, currentChatUser.id].sort().join('_');
+                const messageId = generateId();
+
+                const message = {
+                    id: messageId,
+                    senderId: currentUser.id,
+                    receiverId: currentChatUser.id,
+                    text,
+                    timestamp: Date.now(),
+                    read: false
+                };
+
+                await set(ref(rtdb, `messages/${chatId}/${messageId}`), message);
+
+                // Update chat info for both users
+                await set(ref(rtdb, `chats/${currentUser.id}/${currentChatUser.id}`), {
+                    lastMessage: text,
+                    lastMessageTime: Date.now(),
+                    unread: false
+                });
+
+                await set(ref(rtdb, `chats/${currentChatUser.id}/${currentUser.id}`), {
+                    lastMessage: text,
+                    lastMessageTime: Date.now(),
+                    unread: true
+                });
+
+                input.value = '';
+            } catch (error) {
+                console.error('Error sending message:', error);
+                showToast('Erreur lors de l\'envoi', 'error');
+            }
+        };
+
+        // Event Listeners
+        document.getElementById('loginFormElement').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const countryCode = document.getElementById('loginCountryCode').value;
+            const phone = document.getElementById('loginPhone').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                await login(countryCode, phone, password);
+                hideAuthModal();
+                updateUI();
+                loadPosts();
+                loadStories();
+                loadUsers();
+                loadUserFollowing();
+                showToast('Bienvenue !', 'success');
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        });
+
+        document.getElementById('registerFormElement').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                firstName: document.getElementById('registerFirstName').value,
+                lastName: document.getElementById('registerLastName').value,
+                username: document.getElementById('registerUsername').value,
+                countryCode: document.getElementById('registerCountryCode').value,
+                phone: document.getElementById('registerPhone').value,
+                password: document.getElementById('registerPassword').value
+            };
+
+            if (data.password.length < 6) {
+                showToast('Mot de passe trop court', 'error');
+                return;
+            }
+
+            try {
+                await register(data);
+                hideAuthModal();
+                updateUI();
+                loadPosts();
+                loadStories();
+                loadUsers();
+                showToast('Compte créé avec succès !', 'success');
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        });
+
+        document.getElementById('showRegister').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        });
+
+        document.getElementById('showLogin').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        });
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = item.dataset.page;
+
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+
+                if (page === 'create') {
+                    if (currentUser) {
+                        document.getElementById('createModal').classList.add('active');
+                    }
+                } else if (page === 'profile') {
+                    if (currentUser) {
+                        showProfile(currentUser.id);
+                    }
+                } else if (page === 'messages') {
+                    document.getElementById('postsFeed').style.display = 'none';
+                    document.getElementById('messagesPage').classList.add('active');
+                    loadConversations();
+                } else if (page === 'home') {
+                    document.getElementById('postsFeed').style.display = 'block';
+                    document.getElementById('messagesPage').classList.remove('active');
+                } else if (page === 'explore') {
+                    showToast('Exploration bientôt disponible', 'info');
+                }
+            });
+        });
+
+        // Create Post Modal
+        document.getElementById('closeCreate').addEventListener('click', () => {
+            document.getElementById('createModal').classList.remove('active');
+            document.getElementById('postText').value = '';
+            selectedMedia = null;
+            mediaType = null;
+            document.getElementById('mediaPreviewContainer').innerHTML = '';
+            document.getElementById('publishBtn').disabled = true;
+        });
+
+        document.getElementById('postText').addEventListener('input', (e) => {
+            const hasText = e.target.value.trim().length > 0;
+            const hasMedia = selectedMedia !== null;
+            document.getElementById('publishBtn').disabled = !(hasText || hasMedia);
+        });
+
+        document.getElementById('imageInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                selectedMedia = file;
+                mediaType = 'image';
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    document.getElementById('mediaPreviewContainer').innerHTML = `
+                        <div class="media-preview">
+                            <img src="${event.target.result}" alt="Preview">
+                            <button class="media-remove" onclick="removeMedia()">×</button>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+                document.getElementById('publishBtn').disabled = false;
+            }
+        });
+
+        document.getElementById('videoInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                selectedMedia = file;
+                mediaType = 'video';
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    document.getElementById('mediaPreviewContainer').innerHTML = `
+                        <div class="media-preview">
+                            <video src="${event.target.result}" controls></video>
+                            <button class="media-remove" onclick="removeMedia()">×</button>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+                document.getElementById('publishBtn').disabled = false;
+            }
+        });
+
+        window.removeMedia = function() {
+            selectedMedia = null;
+            mediaType = null;
+            document.getElementById('mediaPreviewContainer').innerHTML = '';
+            const hasText = document.getElementById('postText').value.trim().length > 0;
+            document.getElementById('publishBtn').disabled = !hasText;
+        };
+
+        document.getElementById('publishBtn').addEventListener('click', async () => {
+            const text = document.getElementById('postText').value.trim();
+            
+            if (!text && !selectedMedia) return;
+
+            const btn = document.getElementById('publishBtn');
+            btn.disabled = true;
+            btn.textContent = 'Publication...';
+
+            try {
+                let mediaUrl = null;
+                if (selectedMedia) {
+                    mediaUrl = await uploadToCloudinary(selectedMedia, mediaType);
+                }
+
+                await createPost(text, mediaUrl, mediaType);
+                
+                document.getElementById('createModal').classList.remove('active');
+                document.getElementById('postText').value = '';
+                selectedMedia = null;
+                mediaType = null;
+                document.getElementById('mediaPreviewContainer').innerHTML = '';
+            } catch (error) {
+                console.error('Error publishing post:', error);
+                showToast('Erreur lors de la publication', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Publier';
+            }
+        });
+
+        // Profile Modal
+        document.getElementById('closeProfile').addEventListener('click', () => {
+            document.getElementById('profileModal').classList.remove('active');
+        });
+
+        // Chat
+        document.getElementById('closeChatBtn').addEventListener('click', () => {
+            document.getElementById('chatWindow').classList.remove('active');
+            currentChatUser = null;
+        });
+
+        document.getElementById('chatSendBtn').addEventListener('click', sendMessage);
+
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Story Upload
+        document.getElementById('closeStoryUpload').addEventListener('click', () => {
+            document.getElementById('storyUploadModal').classList.remove('active');
+            storyFile = null;
+            storyType = null;
+            document.getElementById('storyPreviewContainer').innerHTML = `
+                <div style="text-align: center; color: var(--text-secondary);">
+                    <div style="font-size: 48px; margin-bottom: 16px;">📷</div>
+                    <div>Choisissez une photo ou vidéo</div>
+                </div>
+            `;
+            document.getElementById('storyPublishBtn').style.display = 'none';
+        });
+
+        document.getElementById('storyPhotoInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                storyFile = file;
+                storyType = 'image';
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    document.getElementById('storyPreviewContainer').innerHTML = `
+                        <img src="${event.target.result}" class="story-preview" alt="Story preview">
+                    `;
+                    document.getElementById('storyPublishBtn').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('storyVideoInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                storyFile = file;
+                storyType = 'video';
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    document.getElementById('storyPreviewContainer').innerHTML = `
+                        <video src="${event.target.result}" class="story-preview" controls></video>
+                    `;
+                    document.getElementById('storyPublishBtn').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Initialize
+        if (checkAuth()) {
+            loadPosts();
+            loadStories();
+            loadUsers();
+        }
+    </script>
+</body>
+</html>
