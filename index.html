@@ -2284,7 +2284,7 @@
     <!-- Toast -->
     <div class="toast" id="toast"></div>
 
-   <script type="module">
+ <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
         import { 
             getFirestore, 
@@ -2355,7 +2355,6 @@
         let storyFile = null;
         let storyType = null;
         let allUsers = [];
-        let currentCreateMode = 'manual';
 
         // WebRTC Variables
         let localStream = null;
@@ -2424,42 +2423,6 @@
             const data = await response.json();
             return data.secure_url;
         }
-
-        // MarcioAI Notice
-        window.closeMarcioNotice = function() {
-            document.getElementById('marcioDevNotice').classList.remove('active');
-        };
-
-        function showMarcioNotice() {
-            document.getElementById('marcioDevNotice').classList.add('active');
-        }
-
-        // Mode Selector
-        document.querySelectorAll('.mode-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const mode = btn.dataset.mode;
-                
-                if (mode === 'marcio') {
-                    showMarcioNotice();
-                    return;
-                }
-
-                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                
-                currentCreateMode = mode;
-                
-                if (mode === 'manual') {
-                    document.getElementById('manualMode').style.display = 'block';
-                    document.getElementById('marcioMode').classList.remove('active');
-                    document.querySelector('.create-options').style.display = 'flex';
-                } else {
-                    document.getElementById('manualMode').style.display = 'none';
-                    document.getElementById('marcioMode').classList.add('active');
-                    document.querySelector('.create-options').style.display = 'none';
-                }
-            });
-        });
 
         // Notifications Push
         async function requestNotificationPermission() {
