@@ -2005,7 +2005,7 @@
     <!-- Toast -->
     <div class="toast" id="toast"></div>
 
-    <script type="module">
+   <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
         import { 
             getFirestore, 
@@ -2061,7 +2061,8 @@
         const iceServers = {
             iceServers: [
                 { urls: 'stun:stun.l.google.com:19302' },
-                { urls: 'stun:stun1.l.google.com:19302' }
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun2.l.google.com:19302' }
             ]
         };
 
@@ -2089,6 +2090,10 @@
         let audioChunks = [];
         let recordingStartTime = null;
         let recordingInterval = null;
+
+        // Notifications
+        let notificationPermission = 'default';
+        let lastNotificationTime = {};
 
         // Utils
         function showToast(message, type = 'info') {
@@ -2140,6 +2145,92 @@
             return data.secure_url;
         }
 
+        // Notifications Push
+        async function requestNotificationPermission() {
+            if ('Notification' in window) {
+                notificationPermission = await Notification.requestPermission();
+                if (notificationPermission === 'granted') {
+                    showToast('Notifications activées', 'success');
+                }
+            }
+        }
+
+        function showNotification(title, options = {}) {
+            if (notificationPermission === 'granted' && 'Notification' in window && document.hidden) {
+                const notification = new Notification(title, {
+                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="75" font-size="75">🔔</text></svg>',
+                    badge: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="75" font-size="75">💬</text></svg>',
+                    vibrate: [200, 100, 200],
+                    requireInteraction: options.requireInteraction || false,
+                    ...options
+                });
+
+                notification.onclick = function() {
+                    window.focus();
+                    notification.close();
+                    
+                    if (options.onClick) {
+                        options.onClick();
+                    }
+                };
+
+                playNotificationSound();
+            }
+        }
+
+        function playNotificationSound() {
+            const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBDGH0fPTgjMGHm7A7+OZUQ4PWqzn77JgGAg+l9n0yoA1Byt+zPLaizsIGGS57OihUBALTKXh8bllHAU2jdXzzn4yBSF1xe/glEcMFF2z6OyrWRQJRJzd8sFuIwQxhtHz04I0BiFwwe3gl0gME1uw5+6uXBYJPZnY88l/NQUrfsrx2oY4CBdmuOfsoVQRC0mh4PG8aB0FMIfT88yAMwUec8Tv45dJDBJbr+ftrVoUCUCa2fPKgDYGK37K8dqGOQgXZrjn7KFUEQtJoeHwu2gdBTCG0/PMgDIFH3PF7+OYSAwSW7Dn761aFAlAmtnzyn81Bit+yvHahjkIF2a45+yhVBELSaHh8LxoHQU');
+            audio.volume = 0.3;
+            audio.play().catch(() => {});
+        }
+
+        function setupMessageNotifications() {
+            if (!currentUser) return;
+
+            const messagesRef = ref(rtdb, 'messages');
+            let isFirstLoad = true;
+            
+            onValue(messagesRef, (snapshot) => {
+                if (isFirstLoad) {
+                    isFirstLoad = false;
+                    return;
+                }
+
+                if (snapshot.exists()) {
+                    snapshot.forEach(async (child) => {
+                        const message = child.val();
+                        const now = Date.now();
+                        
+                        if (message.receiverId === currentUser.id && 
+                            !message.read && 
+                            message.timestamp > now - 3000 &&
+                            (!currentChatUser || currentChatUser !== message.senderId) &&
+                            (!lastNotificationTime[message.id] || now - lastNotificationTime[message.id] > 5000)) {
+                            
+                            lastNotificationTime[message.id] = now;
+                            
+                            const senderRef = ref(rtdb, `users/${message.senderId}`);
+                            const senderSnap = await get(senderRef);
+                            
+                            if (senderSnap.exists()) {
+                                const sender = senderSnap.val();
+                                const senderName = `${sender.firstName} ${sender.lastName}`;
+                                
+                                showNotification(`Nouveau message de ${senderName}`, {
+                                    body: message.type === 'voice' ? '🎤 Message vocal' : message.text,
+                                    tag: `message-${message.id}`,
+                                    requireInteraction: false,
+                                    onClick: () => {
+                                        openChat(message.senderId);
+                                    }
+                                });
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
         // Auth
         function checkAuth() {
             const userData = localStorage.getItem('allsUser');
@@ -2148,6 +2239,7 @@
                 updateUI();
                 loadUserFollowing();
                 setupCallListener();
+                setupMessageNotifications();
                 return true;
             }
             showAuthModal();
@@ -2196,7 +2288,6 @@
             localStorage.setItem('allsUser', JSON.stringify(currentUser));
             await set(ref(rtdb, `users/${userId}/online`), true);
             
-            // Setup disconnect handler
             onDisconnect(ref(rtdb, `users/${userId}/online`)).set(false);
             
             return true;
@@ -2715,8 +2806,7 @@
             document.getElementById('storyViewerUser').innerHTML = `
                 ${avatar}
                 <div>
-                    <div style="font-weight: 600; font-size: 14px;">${story.userName}</div>
-                    <div style="font-size: 12px; opacity: 0.8;">${getTimeAgo(story.timestamp)}</div>
+                    <div style="font-weight: 600; font-size: 14px;">${story.userName}</div><div style="font-size: 12px; opacity: 0.8;">${getTimeAgo(story.timestamp)}</div>
                 </div>
             `;
 
@@ -2901,7 +2991,8 @@
 
             if (userPosts.length === 0) {
                 postsDiv.innerHTML = `
-                    class="empty-icon">📱</div>
+                    <div class="empty-state">
+                        <div class="empty-icon">📱</div>
                         <div class="empty-title">Aucune publication</div>
                         <div class="empty-text">Aucune publication pour le moment</div>
                     </div>
@@ -3283,7 +3374,9 @@
             if (!currentUser) return;
 
             const callsRef = ref(rtdb, `calls/${currentUser.id}`);
-            onValue(callsRef, async (snapshot) => {
+            let callListener = null;
+            
+            callListener = onValue(callsRef, async (snapshot) => {
                 if (snapshot.exists()) {
                     const callData = snapshot.val();
                     
@@ -3295,17 +3388,35 @@
                         
                         if (callerSnap.exists()) {
                             const caller = callerSnap.val();
+                            const callerName = `${caller.firstName} ${caller.lastName}`;
+                            const callTypeText = callData.type === 'video' ? 'Appel vidéo' : 'Appel audio';
+                            
+                            showNotification(`${callTypeText} entrant`, {
+                                body: `${callerName} vous appelle`,
+                                tag: 'incoming-call',
+                                requireInteraction: true,
+                                onClick: () => {
+                                    window.focus();
+                                    if (document.getElementById('incomingCall').classList.contains('active')) {
+                                        answerCall();
+                                    }
+                                }
+                            });
+                            
                             const avatar = caller.avatarUrl 
                                 ? `<img src="${caller.avatarUrl}" alt="${caller.firstName}">` 
                                 : caller.avatar;
 
                             document.getElementById('incomingCallAvatar').innerHTML = avatar;
-                            document.getElementById('incomingCallName').textContent = 
-                                `${caller.firstName} ${caller.lastName}`;
+                            document.getElementById('incomingCallName').textContent = callerName;
                             document.getElementById('incomingCallType').textContent = 
                                 callData.type === 'video' ? 'Appel vidéo entrant...' : 'Appel audio entrant...';
                             
                             document.getElementById('incomingCall').classList.add('active');
+                            
+                            if ('vibrate' in navigator) {
+                                navigator.vibrate([200, 100, 200, 100, 200, 100, 200]);
+                            }
                         }
                     }
                 }
@@ -3337,7 +3448,7 @@
 
                 const constraints = {
                     audio: true,
-                    video: type === 'video'
+                    video: type === 'video' ? { facingMode: 'user' } : false
                 };
 
                 localStream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -3350,15 +3461,28 @@
                 });
 
                 peerConnection.ontrack = (event) => {
-                    remoteStream = event.streams[0];
-                    document.getElementById('remoteVideo').srcObject = remoteStream;
+                    if (event.streams && event.streams[0]) {
+                        remoteStream = event.streams[0];
+                        document.getElementById('remoteVideo').srcObject = remoteStream;
+                        document.getElementById('callStatus').textContent = 'Connecté';
+                    }
                 };
 
                 peerConnection.onicecandidate = async (event) => {
                     if (event.candidate) {
-                        await update(ref(rtdb, `calls/${currentChatUser}/caller`), {
-                            candidate: JSON.stringify(event.candidate)
-                        });
+                        const candidatesRef = ref(rtdb, `calls/${currentChatUser}/callerCandidates`);
+                        const newCandidateRef = push(candidatesRef);
+                        await set(newCandidateRef, JSON.stringify(event.candidate));
+                    }
+                };
+
+                peerConnection.oniceconnectionstatechange = () => {
+                    console.log('ICE Connection State:', peerConnection.iceConnectionState);
+                    if (peerConnection.iceConnectionState === 'connected') {
+                        document.getElementById('callStatus').textContent = 'Appel en cours...';
+                    } else if (peerConnection.iceConnectionState === 'disconnected' || 
+                               peerConnection.iceConnectionState === 'failed') {
+                        endCall();
                     }
                 };
 
@@ -3369,9 +3493,38 @@
                     offer: JSON.stringify(offer)
                 });
 
+                const callRef = ref(rtdb, `calls/${currentChatUser}`);
+                onValue(callRef, async (snapshot) => {
+                    if (snapshot.exists()) {
+                        const data = snapshot.val();
+                        
+                        if (data.answer && peerConnection.currentRemoteDescription === null) {
+                            try {
+                                const answer = JSON.parse(data.answer);
+                                await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+                            } catch (e) {
+                                console.error('Error setting remote description:', e);
+                            }
+                        }
+                        
+                        if (data.receiverCandidates) {
+                            Object.values(data.receiverCandidates).forEach(async (candidateStr) => {
+                                try {
+                                    const candidate = JSON.parse(candidateStr);
+                                    if (peerConnection.remoteDescription) {
+                                        await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+                                    }
+                                } catch (e) {
+                                    console.error('Error adding ICE candidate:', e);
+                                }
+                            });
+                        }
+                    }
+                });
+
             } catch (error) {
                 console.error('Error starting call:', error);
-                showToast('Erreur lors de l\'appel', 'error');
+                showToast('Erreur lors de l\'appel: ' + error.message, 'error');
                 endCall();
             }
         };
@@ -3387,9 +3540,27 @@
                 document.getElementById('callWindow').classList.add('active');
                 document.getElementById('callStatus').textContent = 'Connexion...';
 
+                const callerRef = ref(rtdb, `users/${incomingCallData.callerId}`);
+                const callerSnap = await get(callerRef);
+                
+                if (callerSnap.exists()) {
+                    const caller = callerSnap.val();
+                    const avatar = caller.avatarUrl 
+                        ? `<img src="${caller.avatarUrl}" alt="${caller.firstName}">` 
+                        : caller.avatar;
+
+                    document.getElementById('callUserInfo').innerHTML = `
+                        <div class="post-avatar">${avatar}</div>
+                        <div style="margin-left: 12px;">
+                            <div class="post-username">${caller.firstName} ${caller.lastName}</div>
+                            <div class="call-status" id="callStatus">Connexion...</div>
+                        </div>
+                    `;
+                }
+
                 const constraints = {
                     audio: true,
-                    video: incomingCallData.type === 'video'
+                    video: incomingCallData.type === 'video' ? { facingMode: 'user' } : false
                 };
 
                 localStream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -3402,16 +3573,28 @@
                 });
 
                 peerConnection.ontrack = (event) => {
-                    remoteStream = event.streams[0];
-                    document.getElementById('remoteVideo').srcObject = remoteStream;
-                    document.getElementById('callStatus').textContent = 'Appel en cours...';
+                    if (event.streams && event.streams[0]) {
+                        remoteStream = event.streams[0];
+                        document.getElementById('remoteVideo').srcObject = remoteStream;
+                        document.getElementById('callStatus').textContent = 'Appel en cours...';
+                    }
                 };
 
                 peerConnection.onicecandidate = async (event) => {
                     if (event.candidate) {
-                        await update(ref(rtdb, `calls/${incomingCallData.callerId}/receiver`), {
-                            candidate: JSON.stringify(event.candidate)
-                        });
+                        const candidatesRef = ref(rtdb, `calls/${currentUser.id}/receiverCandidates`);
+                        const newCandidateRef = push(candidatesRef);
+                        await set(newCandidateRef, JSON.stringify(event.candidate));
+                    }
+                };
+
+                peerConnection.oniceconnectionstatechange = () => {
+                    console.log('ICE Connection State:', peerConnection.iceConnectionState);
+                    if (peerConnection.iceConnectionState === 'connected') {
+                        document.getElementById('callStatus').textContent = 'Appel en cours...';
+                    } else if (peerConnection.iceConnectionState === 'disconnected' || 
+                               peerConnection.iceConnectionState === 'failed') {
+                        endCall();
                     }
                 };
 
@@ -3428,9 +3611,29 @@
                     });
                 }
 
+                const callRef = ref(rtdb, `calls/${currentUser.id}`);
+                onValue(callRef, async (snapshot) => {
+                    if (snapshot.exists()) {
+                        const data = snapshot.val();
+                        
+                        if (data.callerCandidates) {
+                            Object.values(data.callerCandidates).forEach(async (candidateStr) => {
+                                try {
+                                    const candidate = JSON.parse(candidateStr);
+                                    if (peerConnection.remoteDescription) {
+                                        await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+                                    }
+                                } catch (e) {
+                                    console.error('Error adding ICE candidate:', e);
+                                }
+                            });
+                        }
+                    }
+                });
+
             } catch (error) {
                 console.error('Error answering call:', error);
-                showToast('Erreur lors de la réponse', 'error');
+                showToast('Erreur lors de la réponse: ' + error.message, 'error');
                 endCall();
             }
         };
@@ -3459,6 +3662,9 @@
                 remoteStream = null;
             }
 
+            document.getElementById('localVideo').srcObject = null;
+            document.getElementById('remoteVideo').srcObject = null;
+
             if (currentUser) {
                 await remove(ref(rtdb, `calls/${currentUser.id}`));
             }
@@ -3467,8 +3673,11 @@
             }
 
             document.getElementById('callWindow').classList.remove('active');
+            document.getElementById('incomingCall').classList.remove('active');
+            
             currentCallType = null;
             currentCallUser = null;
+            incomingCallData = null;
         };
 
         window.toggleMute = function() {
@@ -3488,24 +3697,48 @@
             if (videoTrack) {
                 videoTrack.enabled = !videoTrack.enabled;
                 document.getElementById('videoBtn').classList.toggle('active', !videoTrack.enabled);
+                
+                if (!videoTrack.enabled) {
+                    document.getElementById('localVideo').style.display = 'none';
+                } else {
+                    document.getElementById('localVideo').style.display = 'block';
+                }
             }
         };
 
         window.toggleScreenShare = async function() {
             try {
-                const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+                if (document.getElementById('screenBtn').classList.contains('active')) {
+                    const videoTrack = localStream.getVideoTracks()[0];
+                    const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                    if (sender && videoTrack) {
+                        await sender.replaceTrack(videoTrack);
+                    }
+                    document.getElementById('screenBtn').classList.remove('active');
+                    return;
+                }
+
+                const screenStream = await navigator.mediaDevices.getDisplayMedia({ 
+                    video: { 
+                        cursor: 'always' 
+                    },
+                    audio: false
+                });
+                
                 const screenTrack = screenStream.getVideoTracks()[0];
 
-                const sender = peerConnection.getSenders().find(s => s.track.kind === 'video');
+                const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
                 if (sender) {
-                    sender.replaceTrack(screenTrack);
+                    await sender.replaceTrack(screenTrack);
                 }
 
                 document.getElementById('screenBtn').classList.add('active');
 
-                screenTrack.onended = () => {
+                screenTrack.onended = async () => {
                     const videoTrack = localStream.getVideoTracks()[0];
-                    sender.replaceTrack(videoTrack);
+                    if (sender && videoTrack) {
+                        await sender.replaceTrack(videoTrack);
+                    }
                     document.getElementById('screenBtn').classList.remove('active');
                 };
 
@@ -3708,13 +3941,21 @@
                 } else if (page === 'create') {
                     if (currentUser) {
                         document.getElementById('createModal').classList.add('active');
+                    } else {
+                        showToast('Connectez-vous pour créer une publication', 'error');
                     }
                 } else if (page === 'messages') {
-                    document.getElementById('messagesPage').classList.add('active');
-                    loadConversations();
+                    if (currentUser) {
+                        document.getElementById('messagesPage').classList.add('active');
+                        loadConversations();
+                    } else {
+                        showToast('Connectez-vous pour accéder aux messages', 'error');
+                    }
                 } else if (page === 'profile') {
                     if (currentUser) {
                         showProfile(currentUser.id);
+                    } else {
+                        showToast('Connectez-vous pour voir votre profil', 'error');
                     }
                 } else if (page === 'explore') {
                     showToast('Section Explorer bientôt disponible', 'info');
@@ -3729,12 +3970,18 @@
             const phone = document.getElementById('loginPhone').value.trim();
             const password = document.getElementById('loginPassword').value;
 
+            if (!phone || !password) {
+                showToast('Veuillez remplir tous les champs', 'error');
+                return;
+            }
+
             try {
                 await login(countryCode, phone, password);
                 hideAuthModal();
                 updateUI();
                 loadUserFollowing();
                 setupCallListener();
+                setupMessageNotifications();
                 showToast('Bienvenue !', 'success');
             } catch (error) {
                 showToast(error.message, 'error');
@@ -3753,6 +4000,11 @@
                 password: document.getElementById('registerPassword').value
             };
 
+            if (!data.firstName || !data.lastName || !data.username || !data.phone || !data.password) {
+                showToast('Veuillez remplir tous les champs', 'error');
+                return;
+            }
+
             if (data.password.length < 6) {
                 showToast('Le mot de passe doit contenir au moins 6 caractères', 'error');
                 return;
@@ -3763,6 +4015,7 @@
                 hideAuthModal();
                 updateUI();
                 setupCallListener();
+                setupMessageNotifications();
                 showToast('Compte créé avec succès !', 'success');
             } catch (error) {
                 showToast(error.message, 'error');
@@ -3782,11 +4035,22 @@
         });
 
         document.getElementById('notifBtn').addEventListener('click', () => {
-            showToast('Notifications bientôt disponibles', 'info');
+            if (notificationPermission !== 'granted') {
+                requestNotificationPermission();
+            } else {
+                showToast('Notifications activées', 'success');
+            }
         });
 
         document.getElementById('searchBtn').addEventListener('click', () => {
             showToast('Recherche bientôt disponible', 'info');
+        });
+
+        // Handle visibility change for notifications
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && currentUser) {
+                set(ref(rtdb, `users/${currentUser.id}/online`), true);
+            }
         });
 
         // Initialize
@@ -3795,6 +4059,10 @@
             loadStories();
             loadUsers();
             loadConversations();
+            
+            setTimeout(() => {
+                requestNotificationPermission();
+            }, 3000);
         }
 
         // Cleanup on page unload
@@ -3806,6 +4074,28 @@
                 endCall();
             }
         });
+
+        // Handle page focus for call notifications
+        window.addEventListener('focus', () => {
+            if (currentUser) {
+                set(ref(rtdb, `users/${currentUser.id}/online`), true);
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (currentUser) {
+                set(ref(rtdb, `users/${currentUser.id}/online`), true);
+            }
+        });
+
+        // Service Worker for background notifications (optional enhancement)
+        if ('serviceWorker' in navigator && 'PushManager' in window) {
+            navigator.serviceWorker.register('/sw.js').then(registration => {
+                console.log('Service Worker registered');
+            }).catch(err => {
+                console.log('Service Worker registration failed:', err);
+            });
+        }
+
+        console.log('ALLS STORE - Application initialisée');
     </script>
-</body>
-</html>
