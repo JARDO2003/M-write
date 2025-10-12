@@ -25,6 +25,7 @@
             --border: #2a2a2a;
             --success: #00ff88;
             --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --marcio-gradient: linear-gradient(135deg, #00d9ff 0%, #667eea 100%);
         }
 
         body {
@@ -80,6 +81,7 @@
             align-items: center;
             justify-content: center;
             transition: all 0.2s;
+            position: relative;
         }
 
         .icon-btn:active {
@@ -487,6 +489,28 @@
             color: var(--accent);
         }
 
+        /* MarcioAI Badge */
+        .marcio-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: var(--marcio-gradient);
+            color: white;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 3px 6px;
+            border-radius: 10px;
+            border: 2px solid var(--bg-primary);
+            animation: glow 2s infinite;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(0, 217, 255, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(0, 217, 255, 0.8); }
+        }
+
         /* Create Post Modal */
         .create-modal {
             position: fixed;
@@ -549,6 +573,43 @@
             padding: 16px;
         }
 
+        .create-mode-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .mode-btn.active {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .mode-btn.marcio {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1) 0%, rgba(102, 126, 234, 0.1) 100%);
+        }
+
+        .mode-btn.marcio.active {
+            background: var(--marcio-gradient);
+            color: white;
+        }
+
         .create-user {
             display: flex;
             align-items: center;
@@ -570,6 +631,68 @@
 
         .create-textarea::placeholder {
             color: var(--text-tertiary);
+        }
+
+        .marcio-input-container {
+            display: none;
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.05) 0%, rgba(102, 126, 234, 0.05) 100%);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .marcio-input-container.active {
+            display: block;
+            border-color: rgba(0, 217, 255, 0.3);
+        }
+
+        .marcio-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            background: var(--marcio-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .marcio-textarea {
+            width: 100%;
+            min-height: 120px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text-primary);
+            font-size: 15px;
+            resize: none;
+            outline: none;
+            margin-bottom: 12px;
+        }
+
+        .marcio-textarea:focus {
+            border-color: var(--accent-secondary);
+        }
+
+        .marcio-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 12px;
+            background: rgba(0, 217, 255, 0.1);
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 12px;
+        }
+
+        .marcio-info-icon {
+            font-size: 16px;
+            flex-shrink: 0;
         }
 
         .media-preview {
@@ -1060,6 +1183,29 @@
             margin-top: 4px;
         }
 
+        .marcio-call-banner {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--marcio-gradient);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 11;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
         .call-videos {
             flex: 1;
             position: relative;
@@ -1076,7 +1222,7 @@
 
         .local-video {
             position: absolute;
-            top: 80px;
+            top: 120px;
             right: 20px;
             width: 120px;
             height: 160px;
@@ -1199,7 +1345,20 @@
         .incoming-call-type {
             font-size: 16px;
             color: var(--text-secondary);
-            margin-bottom: 40px;
+            margin-bottom: 12px;
+        }
+
+        .marcio-call-badge {
+            background: var(--marcio-gradient);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 11px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .incoming-call-actions {
@@ -1661,6 +1820,66 @@
             color: var(--text-secondary);
         }
 
+        /* MarcioAI Development Notice */
+        .marcio-dev-notice {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            padding: 32px 24px;
+            max-width: 90%;
+            width: 400px;
+            z-index: 4000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.8);
+        }
+
+        .marcio-dev-notice.active {
+            display: flex;
+            background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+                        var(--marcio-gradient) border-box;
+        }
+
+        .marcio-dev-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 0 20px rgba(0, 217, 255, 0.5));
+        }
+
+        .marcio-dev-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: var(--marcio-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .marcio-dev-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .marcio-dev-close {
+            width: 100%;
+            padding: 14px;
+            background: var(--marcio-gradient);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
         /* Responsive */
         @media (min-width: 768px) {
             .main-container {
@@ -1758,6 +1977,17 @@
             <button class="create-post-btn" id="publishBtn" disabled>Publier</button>
         </div>
         <div class="create-body">
+            <!-- Mode Selector -->
+            <div class="create-mode-selector">
+                <button class="mode-btn active" data-mode="manual">
+                    ✍️ Manuel
+                </button>
+                <button class="mode-btn marcio" data-mode="marcio">
+                    🤖 MarcioAI
+                    <span class="marcio-badge">AI</span>
+                </button>
+            </div>
+
             <div class="create-user" id="createUser">
                 <div class="post-avatar">
                     <span id="createUserAvatar">U</span>
@@ -1766,8 +1996,34 @@
                     <div class="post-username" id="createUsername">Utilisateur</div>
                 </div>
             </div>
-            <textarea class="create-textarea" id="postText" placeholder="Quoi de neuf ?"></textarea>
-            <div id="mediaPreviewContainer"></div>
+
+            <!-- Manual Mode -->
+            <div id="manualMode">
+                <textarea class="create-textarea" id="postText" placeholder="Quoi de neuf ?"></textarea>
+                <div id="mediaPreviewContainer"></div>
+            </div>
+
+            <!-- MarcioAI Mode -->
+            <div class="marcio-input-container" id="marcioMode">
+                <div class="marcio-label">
+                    🤖 MarcioAI - Assistant de publication
+                </div>
+                <textarea class="marcio-textarea" id="marcioIdea" placeholder="Décrivez votre idée de contenu... Ex: Un post sur les avantages du sport quotidien"></textarea>
+                
+                <label class="option-btn" style="cursor: pointer; margin-bottom: 12px;">
+                    <span>📷</span>
+                    <span>Ajouter des photos</span>
+                    <input type="file" id="marcioImageInput" accept="image/*" multiple>
+                </label>
+
+                <div class="marcio-info">
+                    <span class="marcio-info-icon">ℹ️</span>
+                    <div>
+                        <strong>MarcioAI est en développement</strong><br>
+                        Cette fonctionnalité vous permettra bientôt de générer automatiquement du contenu professionnel à partir de vos idées.
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="create-options">
             <label class="option-btn">
@@ -1830,9 +2086,15 @@
                     <div class="post-username">Utilisateur</div>
                 </div>
             </div>
-            <div style="display: flex; gap: 8px;">
-                <button class="icon-btn" onclick="startCall('audio')" title="Appel audio">📞</button>
-                <button class="icon-btn" onclick="startCall('video')" title="Appel vidéo">📹</button>
+            <div style="display: flex; gap: 8px; position: relative;">
+                <button class="icon-btn" onclick="startCall('audio')" title="Appel audio">
+                    📞
+                    <span class="marcio-badge">AI</span>
+                </button>
+                <button class="icon-btn" onclick="startCall('video')" title="Appel vidéo">
+                    📹
+                    <span class="marcio-badge">AI</span>
+                </button>
             </div>
         </div>
         <div class="chat-messages" id="chatMessages"></div>
@@ -1862,6 +2124,9 @@
                 </div>
             </div>
         </div>
+        <div class="marcio-call-banner">
+            🤖 Propulsé par MarcioAI
+        </div>
         <div class="call-videos">
             <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
             <video id="localVideo" class="local-video" autoplay playsinline muted></video>
@@ -1879,6 +2144,9 @@
         <div class="incoming-call-avatar" id="incomingCallAvatar">U</div>
         <div class="incoming-call-name" id="incomingCallName">Utilisateur</div>
         <div class="incoming-call-type" id="incomingCallType">Appel vidéo entrant...</div>
+        <div class="marcio-call-badge">
+            🤖 Appel MarcioAI
+        </div>
         <div class="incoming-call-actions">
             <button class="call-decline-btn" onclick="declineCall()">✕</button>
             <button class="call-answer-btn" onclick="answerCall()">✓</button>
@@ -2002,6 +2270,17 @@
         </div>
     </div>
 
+    <!-- MarcioAI Development Notice -->
+    <div class="marcio-dev-notice" id="marcioDevNotice">
+        <div class="marcio-dev-icon">🤖</div>
+        <div class="marcio-dev-title">MarcioAI</div>
+        <div class="marcio-dev-text">
+            MarcioAI est actuellement en développement. Cette fonctionnalité révolutionnaire vous permettra bientôt de générer du contenu automatiquement à partir de vos idées.<br><br>
+            Restez connecté pour découvrir cette innovation !
+        </div>
+        <button class="marcio-dev-close" onclick="closeMarcioNotice()">Compris</button>
+    </div>
+
     <!-- Toast -->
     <div class="toast" id="toast"></div>
 
@@ -2076,6 +2355,7 @@
         let storyFile = null;
         let storyType = null;
         let allUsers = [];
+        let currentCreateMode = 'manual';
 
         // WebRTC Variables
         let localStream = null;
@@ -2144,6 +2424,42 @@
             const data = await response.json();
             return data.secure_url;
         }
+
+        // MarcioAI Notice
+        window.closeMarcioNotice = function() {
+            document.getElementById('marcioDevNotice').classList.remove('active');
+        };
+
+        function showMarcioNotice() {
+            document.getElementById('marcioDevNotice').classList.add('active');
+        }
+
+        // Mode Selector
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mode = btn.dataset.mode;
+                
+                if (mode === 'marcio') {
+                    showMarcioNotice();
+                    return;
+                }
+
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                currentCreateMode = mode;
+                
+                if (mode === 'manual') {
+                    document.getElementById('manualMode').style.display = 'block';
+                    document.getElementById('marcioMode').classList.remove('active');
+                    document.querySelector('.create-options').style.display = 'flex';
+                } else {
+                    document.getElementById('manualMode').style.display = 'none';
+                    document.getElementById('marcioMode').classList.add('active');
+                    document.querySelector('.create-options').style.display = 'none';
+                }
+            });
+        });
 
         // Notifications Push
         async function requestNotificationPermission() {
